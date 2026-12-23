@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Controle de Estoque</title>
+  <style>
+    :root { --roxo: #5b21b6; --agua: #0d9488; --fundo: #f5f3ff; --card: #ffffff; }
+    body { font-family: system-ui, sans-serif; margin: 0; background: var(--fundo); color: #1e1b4b; }
+    header { background: linear-gradient(135deg, var(--roxo), var(--agua)); color: #fff; padding: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    main { max-width: 1040px; margin: 24px auto; padding: 0 16px; display: grid; gap: 20px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .card { background: var(--card); border-radius: 12px; padding: 18px; box-shadow: 0 6px 20px rgba(91,33,182,.08); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    form { display: grid; gap: 10px; }
+    input, select, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; }
+    button, .btn { background: var(--roxo); color: #fff; border: none; font-weight: 600; cursor: pointer; text-decoration: none; padding: 10px 14px; border-radius: 8px; }
+    .btn-agua { background: var(--agua); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; }
+    .alerta { background: #fef2f2; color: #991b1b; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 style="margin:0;">Controle de Estoque</h1>
+      <small>Python + SQLite + Flask</small>
+    </div>
+    <a class="btn btn-agua" href="/exportar.csv">Exportar CSV</a>
+  </header>
+  <main>
+    <section class="kpis">
+      <div class="card"><strong>Produtos</strong><div style="font-size:24px;">{{ produtos|length }}</div></div>
+      <div class="card"><strong>Unidades em estoque</strong><div style="font-size:24px;">{{ total_itens }}</div></div>
+      <div class="card"><strong>Alertas de estoque baixo</strong><div style="font-size:24px;">{{ alertas|length }}</div></div>
+      <div class="card"><strong>Valor total (R$)</strong><div style="font-size:24px;">{{ "%.2f"|format(valor_total) }}</div></div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h3>Cadastrar produto</h3>
+        <form action="/cadastrar" method="post">
+          <input name="sku" placeholder="SKU (ex.: CAF500)" required>
+          <input name="nome" placeholder="Nome" required>
+          <input name="categoria" placeholder="Categoria" required>
+          <input name="quantidade" type="number" min="0" placeholder="Quantidade inicial" required>
+          <input name="estoque_minimo" type="number" min="0" placeholder="Estoque mínimo" required>
+          <input name="preco" placeholder="Preço unitário (ex.: 19.95)" required>
+          <button type="submit">Salvar produto</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Registrar entrada / saída</h3>
+        <form action="/movimentar" method="post">
+          <input name="sku" placeholder="SKU do produto" required>
+          <select name="tipo">
+            <option value="ENTRADA">Entrada</option>
+            <option value="SAIDA">Saída</option>
+          </select>
+          <input name="quantidade" type="number" min="1" placeholder="Quantidade" required>
+          <input name="motivo" placeholder="Motivo (opcional)">
+          <button type="submit">Registrar movimentação</button>
+        </form>
+      </div>
+    </section>
+
+      <table>
+ 
+  <section class="card">
+  <h3>Produtos cadastrados</h3>
+  <table>
+    <thead>
+      <tr><th>SKU</th><th>Nome</th><th>Categoria</th><th>Qtd</th><th>Mín.</th><th>Preço</th></tr>
+    </thead>
+    <tbody>
+      {% for p in produtos %}
+        <tr class="{{ 'alerta' if p[4] <= p[5] else '' }}">
+          <td>{{ p[1] }}</td><td>{{ p[2] }}</td><td>{{ p[3] }}</td>
+          <td>{{ p[4] }}</td><td>{{ p[5] }}</td><td>R$ {{ "%.2f"|format(p[6]) }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h3>Editar produto</h3>
+  <form action="/editar" method="post">
+    <input type="text" name="sku" placeholder="SKU (ex.: AZT500)" required>
+    <input type="text" name="categoria" placeholder="Categoria (ex.: Mercearia)" required>
+    <input type="number" name="quantidade" placeholder="Quantidade" min="0" required>
+    <input type="number" name="estoque_minimo" placeholder="Estoque mín." min="0" required>
+    <input type="text" name="preco" placeholder="Preço (ex.: 24.90)" required>
+    <button type="submit">Atualizar produto</button>
+  </form>
+</section>                                                                                                                                               
