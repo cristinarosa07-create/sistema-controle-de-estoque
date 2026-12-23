@@ -16,5 +16,5 @@ Sistema web de controle de estoque desenvolvido em **Python**, **Flask** e **SQL
 git clone https://github.com/cristinarosa07-create/sistema-controle-de-estoque.git
 
 ## Capturas de ecrã
-![Print do sistema de estoque 1](https://github.com/user-attachments/assets/4abd0e8a-7b10-43da-b05b-5e6c03944d1c)
-![Print do sistema de estoque 2](https://github.com/user-attachments/assets/8b5fe0b0-9840-4e06-a884-c43d2f7a61dd)
+![Print do sistema de estoque 1](painel.png)
+![Print do sistema de estoque 2](edicao.png)
